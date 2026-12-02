@@ -131,6 +131,8 @@ export const ko: Translation = {
 	[Key.updatedAt]: "수정일",
 	[Key.readTime]: "읽는 시간",
 	[Key.license]: "라이선스",
+	[Key.originalPostLink]: "원문 링크",
+	[Key.viewOriginalPost]: "원문 보기",
 	[Key.bangumi]: "Bangumi",
 
 	// Bangumi Filter and Status Text

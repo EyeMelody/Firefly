@@ -22,7 +22,7 @@ const { title, pubDate, author, sourceLink, licenseName, licenseUrl } =
 const className = Astro.props.class;
 const profileConf = profileConfig;
 const licenseConf = licenseConfig;
-const postUrl = sourceLink || decodeURIComponent(Astro.url.toString());
+const postUrl = sourceLink ? undefined : decodeURIComponent(Astro.url.toString());
 
 // 根据许可证名称匹配对应图标
 function getLicenseIcon(name: string): string {
@@ -54,10 +54,15 @@ const licenseIcon = licenseName
   <div class="transition font-bold text-black/75 dark:text-white/75">
     {title}
   </div>
-  <a href={postUrl} class="link text-(--primary) break-all">
-    {postUrl}
-  </a>
-  <div class="flex flex-col sm:flex-row gap-3 sm:gap-6 mt-2">
+  {postUrl && (
+    <a href={postUrl} class="link text-(--primary) break-all">
+      {postUrl}
+    </a>
+  )}
+  <div class:list={[
+    "flex gap-3 sm:gap-6 mt-2",
+    sourceLink ? "flex-wrap items-end" : "flex-col sm:flex-row",
+  ]}>
     <div>
       <div class="transition text-black/30 dark:text-white/30 text-sm">
         {i18n(I18nKey.author)}
@@ -85,6 +90,17 @@ const licenseIcon = licenseName
         >{licenseName || licenseConf.name}</a
       >
     </div>
+    {sourceLink && (
+      <div>
+        <div class="transition text-black/30 dark:text-white/30 text-sm">
+          {i18n(I18nKey.originalPostLink)}
+        </div>
+        <a href={sourceLink} class="link text-(--primary) inline-flex items-center gap-1">
+          {i18n(I18nKey.viewOriginalPost)}
+          <Icon name="fa7-solid:arrow-up-right-from-square" class="w-3.5 h-3.5" aria-hidden="true" />
+        </a>
+      </div>
+    )}
   </div>
   <Icon
     name={licenseIcon}

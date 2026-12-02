@@ -108,6 +108,8 @@ enum I18nKey {
 	updatedAt = "updatedAt",
 	readTime = "readTime",
 	license = "license",
+	originalPostLink = "originalPostLink",
+	viewOriginalPost = "viewOriginalPost",
 	friends = "friends",
 	friendsDescription = "friendsDescription",
 	searchFriends = "searchFriends",

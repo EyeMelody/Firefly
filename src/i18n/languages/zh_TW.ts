@@ -129,6 +129,8 @@ export const zh_TW: Translation = {
 	[Key.updatedAt]: "更新於",
 	[Key.readTime]: "閱讀時長",
 	[Key.license]: "許可協議",
+	[Key.originalPostLink]: "原文連結",
+	[Key.viewOriginalPost]: "點擊查看原文",
 	[Key.bangumi]: "番組計劃",
 
 	// 番組計劃

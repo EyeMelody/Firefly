@@ -131,6 +131,8 @@ export const ja: Translation = {
 	[Key.updatedAt]: "更新日",
 	[Key.readTime]: "読了時間",
 	[Key.license]: "ライセンス",
+	[Key.originalPostLink]: "元記事へのリンク",
+	[Key.viewOriginalPost]: "元記事を見る",
 	[Key.bangumi]: "Bangumi",
 
 	// バングミフィルターと状態文本

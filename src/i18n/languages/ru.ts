@@ -132,6 +132,8 @@ export const ru: Translation = {
 	[Key.updatedAt]: "Обновлено",
 	[Key.readTime]: "Время чтения",
 	[Key.license]: "Лицензия",
+	[Key.originalPostLink]: "Ссылка на оригинал",
+	[Key.viewOriginalPost]: "Читать оригинал",
 	[Key.bangumi]: "Bangumi",
 
 	// Фильтр и статус Бангуми текст
