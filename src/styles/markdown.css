@@ -142,7 +142,7 @@
 
   .image-grid {
     @apply items-stretch;
-    
+
     center {
       @apply h-full w-full;
       
@@ -159,6 +159,15 @@
           @apply mt-2 mb-0;
         }
       }
+    }
+
+    &.image-grid-framed img {
+      @apply block w-full rounded-xl m-0;
+      background-color: var(--btn-regular-bg);
+      aspect-ratio: var(--image-grid-aspect);
+      height: auto;
+      flex: none;
+      object-fit: var(--image-grid-fit);
     }
   }
 }

@@ -1,0 +1,171 @@
+---
+import { Icon } from "astro-icon/components";
+import I18nKey from "@/i18n/i18nKey";
+import { i18n } from "@/i18n/translation";
+import "@/styles/post-image-gallery.css";
+---
+
+<template id="post-image-gallery-controls">
+	<div
+		class="post-image-gallery-controls"
+		data-select-image={i18n(I18nKey.dynamicSelectImage)}
+		data-view-image={i18n(I18nKey.dynamicViewImage)}
+	>
+		<span class="post-image-gallery-count" aria-live="polite" aria-atomic="true"></span>
+		<button
+			class="post-image-gallery-arrow post-image-gallery-previous btn-regular"
+			type="button"
+			aria-label={i18n(I18nKey.dynamicPreviousImage)}
+		>
+			<Icon name="material-symbols:chevron-left" aria-hidden="true" />
+		</button>
+		<button
+			class="post-image-gallery-arrow post-image-gallery-next btn-regular"
+			type="button"
+			aria-label={i18n(I18nKey.dynamicNextImage)}
+		>
+			<Icon name="material-symbols:chevron-right" aria-hidden="true" />
+		</button>
+		<div class="post-image-gallery-dots"></div>
+	</div>
+</template>
+
+<script>
+	let galleryCount = 0;
+
+	class PostImageGallery extends HTMLElement {
+		connectedCallback(): void {
+			if (this.querySelector(".post-image-gallery-controls")) return;
+
+			const track = this.querySelector<HTMLElement>(".post-image-gallery-track");
+			const template = document.getElementById("post-image-gallery-controls");
+			if (!track || !(template instanceof HTMLTemplateElement)) return;
+
+			const links = Array.from(
+				track.querySelectorAll<HTMLAnchorElement>("a[data-fancybox]"),
+			);
+			if (links.length < 2) return;
+
+			const controls = template.content.firstElementChild?.cloneNode(true);
+			if (!(controls instanceof HTMLElement)) return;
+
+			const count = controls.querySelector<HTMLElement>(".post-image-gallery-count")!;
+			const previous = controls.querySelector<HTMLButtonElement>(".post-image-gallery-previous")!;
+			const next = controls.querySelector<HTMLButtonElement>(".post-image-gallery-next")!;
+			const dots = controls.querySelector<HTMLElement>(".post-image-gallery-dots")!;
+			const last = links.length - 1;
+			const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+			let active = -1;
+			let pending: number | undefined;
+
+			const select = (index: number): void => {
+				if (index === active) return;
+				active = index;
+				count.textContent = `${index + 1} / ${links.length}`;
+				previous.disabled = index === 0;
+				next.disabled = index === last;
+				for (const [number, dot] of buttons.entries()) {
+					if (number === index) dot.setAttribute("aria-current", "true");
+					else dot.removeAttribute("aria-current");
+					links[number].tabIndex = number === index ? 0 : -1;
+				}
+			};
+
+			const direction = () =>
+				getComputedStyle(track).direction === "rtl" ? -1 : 1;
+			const syncScroll = (settled = false): void => {
+				const width = track.clientWidth;
+				if (!width) return;
+
+				const position = Math.abs(track.scrollLeft);
+				if (
+					!settled &&
+					pending !== undefined &&
+					Math.abs(position - pending * width) > 1
+				) {
+					return;
+				}
+				pending = undefined;
+				select(Math.min(last, Math.round(position / width)));
+			};
+			const go = (index: number): void => {
+				if (index < 0 || index > last || index === active) return;
+				pending = index;
+				select(index);
+				track.scrollTo({
+					left: index * track.clientWidth * direction(),
+					behavior: reducedMotion.matches ? "instant" : "smooth",
+				});
+			};
+
+			const group = `post-image-gallery-${++galleryCount}`;
+			const buttons = links.map((link, index) => {
+				link.dataset.fancybox = group;
+				const image = link.querySelector("img");
+				const href = link.getAttribute("href");
+				// Astro can rewrite the source of images loaded from a relative file path.
+				if (image?.src && href && !/^(?:[a-z][a-z\d+.-]*:|\/)/i.test(href)) {
+					link.href = image.src;
+				}
+				if (!image?.alt) {
+					link.setAttribute(
+						"aria-label",
+						(controls.dataset.viewImage ?? "").replace("{index}", String(index + 1)),
+					);
+				}
+				const button = document.createElement("button");
+				button.type = "button";
+				button.setAttribute(
+					"aria-label",
+					(controls.dataset.selectImage ?? "").replace("{index}", String(index + 1)),
+				);
+				button.addEventListener("click", () => go(index));
+				return button;
+			});
+
+			previous.addEventListener("click", () => go(active - 1));
+			next.addEventListener("click", () => go(active + 1));
+			track.addEventListener("scroll", () => syncScroll(), { passive: true });
+			track.addEventListener("scrollend", () => syncScroll(true), {
+				passive: true,
+			});
+			const cancelPending = (): void => {
+				pending = undefined;
+			};
+			track.addEventListener("pointerdown", cancelPending, { passive: true });
+			track.addEventListener("wheel", cancelPending, { passive: true });
+			this.addEventListener("keydown", (event) => {
+				if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+				const rtl = direction();
+				switch (event.key) {
+					case "ArrowLeft":
+						go(active - rtl);
+						break;
+					case "ArrowRight":
+						go(active + rtl);
+						break;
+					case "Home":
+						go(0);
+						break;
+					case "End":
+						go(last);
+						break;
+					default:
+						return;
+				}
+				event.preventDefault();
+				if (track.contains(document.activeElement)) {
+					links[active].focus({ preventScroll: true });
+				}
+			});
+
+			dots.append(...buttons);
+			this.append(controls);
+			select(0);
+		}
+	}
+
+	if (!customElements.get("post-image-gallery")) {
+		customElements.define("post-image-gallery", PostImageGallery);
+	}
+</script>
