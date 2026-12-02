@@ -68,8 +68,8 @@ export const siteConfig: SiteConfig = {
 	// 主题色
 	themeColor: {
 		// 主题色的默认色相，范围从 0 到 360。例如：红色：0，青色：200，蓝绿色：250，粉色：345
-		// 鸢尾紫为默认色相，强调色、按钮和跟随主题的卡片共用此设置。
-		hue: 295,
+		// 默认使用略偏朱色的彼岸花红，强调色、按钮和跟随主题的卡片共用此色相。
+		hue: 25,
 		// 默认模式："light" 亮色，"dark" 暗色，"system" 跟随系统
 		defaultMode: "system",
 	},
@@ -91,7 +91,18 @@ export const siteConfig: SiteConfig = {
 	// 如果启用了OpenGraph图片功能，数组中需要包含png格式的favicon图标
 	favicon: [
 		{
-			src: "/favicon/firefly-32.png",
+			src: "/favicon/spider-lily-192.png",
+			sizes: "192x192",
+		},
+		{
+			src: "/favicon/spider-lily-light-32.png",
+			sizes: "32x32",
+			theme: "light",
+		},
+		{
+			src: "/favicon/spider-lily-dark-32.png",
+			sizes: "32x32",
+			theme: "dark",
 		},
 	],
 
@@ -108,9 +119,9 @@ export const siteConfig: SiteConfig = {
 		// 使用 Astro 图标库时不需要设置 valueDark，图标会自动跟随主题亮暗色切换
 		logo: {
 			type: "image",
-			value: "assets/images/logo/firefly-light.png",
-			valueDark: "assets/images/logo/firefly-dark.png",
-			alt: "🍀",
+			value: "assets/images/logo/spider-lily-light.png",
+			valueDark: "assets/images/logo/spider-lily-dark.png",
+			alt: "彼岸花",
 		},
 		// 导航栏标题
 		title: "EyeMelody",
